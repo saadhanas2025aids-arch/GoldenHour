@@ -4,7 +4,7 @@ function Dashboard() {
 
   const location = useLocation()
 
-  const userdata = location.state
+  const userdata =  location.state
 
   return (
     <div>

@@ -8,7 +8,7 @@ function Dashboard() {
 
   return (
     <div>
-      <h1>Welcome to GoldenHour Dashboard</h1>
+      <h1>Welcome to our GoldenHour Dashboard</h1>
 
       <p>Email: {userdata?.email}</p>
       <p>Password: {userdata?.password}</p>

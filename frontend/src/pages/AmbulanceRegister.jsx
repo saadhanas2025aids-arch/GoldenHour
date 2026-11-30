@@ -2,6 +2,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ambulanceRegisterSchema } from '../components/formschema/registerSchema'
+import API from '../components/formschema/api'
 
 function AmbulanceRegister() {
 
@@ -13,10 +14,26 @@ function AmbulanceRegister() {
     resolver: zodResolver(ambulanceRegisterSchema)
   })
 
-  function onSubmit(data) {
-    console.log("Ambulance Registration:", data)
-    alert("Ambulance registration submitted successfully!")
-  }
+ async function onSubmit(data) {
+    try {
+        const response = await API.post(
+            "/api/organisations/ambulance/register",
+            {
+                organisationName: data.serviceName,
+                email: data.email
+            }
+        );
+
+        alert(response.data.message);
+
+    } catch (error) {
+        if (error.response) {
+            alert(error.response.data.message);
+        } else {
+            alert("Registration failed");
+        }
+    }
+}
 
   return (
     <div className="min-h-screen bg-slate-100 flex items-center justify-center p-4">

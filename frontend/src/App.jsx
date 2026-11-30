@@ -2,29 +2,32 @@
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import Login from "./pages/Login";
-import Dispatcher from "./pages/Dispatcher";
-import Ambulance from "./pages/Ambulance";
-import Hospital from "./pages/Hospital";
-
-import AdminLayout from "./pages/Admin/AdminLayout";import AdminDashboard from "./pages/Admin/dashboard";
-import AdminSettings from "./pages/Admin/settings";
-import AdminUserDetails from "./pages/Admin/userDetails";
-import OrganisationRequests from "./pages/Admin/organisationRequests";
 
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import HospitalRegister from "./pages/HospitalRegister";
 import AmbulanceRegister from "./pages/AmbulanceRegister";
 
+// Admin
+import AdminLayout from "./pages/Admin/adminlayout";
+import AdminDashboard from "./pages/Admin/dashboard";
+import AdminSettings from "./pages/Admin/settings";
+import AdminUserDetails from "./pages/Admin/userDetails";
+import OrganisationRequests from "./pages/Admin/organisationRequests";
+
+// Dispatcher
 import DispatcherLayout from "./pages/Dispatcher/dispatcherLayout";
 import DispatcherDashboard from "./pages/Dispatcher/dashboard";
 
+// Hospital
 import HospitalLayout from "./pages/Hospital/hospitalLayout";
 import HospitalDashboard from "./pages/Hospital/dashboard";
 
+// Ambulance
 import AmbulanceLayout from "./pages/Ambulance/ambulanceLayout";
 import AmbulanceDashboard from "./pages/Ambulance/dashboard";
 
+// Classroom testing
 import TestRegister from "./pages/TestRegister";
 import TestLogin from "./pages/TestLogin";
 import TestDashboard from "./pages/TestDashboard";
@@ -34,22 +37,15 @@ function App() {
     <BrowserRouter>
       <Routes>
 
+        {/* Login */}
         <Route path="/" element={<Login />} />
 
-        <Route path="/dispatcher" element={<Dispatcher />} />
-        <Route path="/ambulance" element={<Ambulance />} />
-        <Route path="/hospital" element={<Hospital />} />
-
+        {/* Organisation Registration */}
         <Route path="/register" element={<Register />} />
-        <Route path="/dashboard" element={<Dashboard />} />
-
         <Route path="/hospital-register" element={<HospitalRegister />} />
         <Route path="/ambulance-register" element={<AmbulanceRegister />} />
 
-        <Route path="/classroom/register" element={<TestRegister />} />
-        <Route path="/classroom/login" element={<TestLogin />} />
-        <Route path="/classroom/dashboard" element={<TestDashboard />} />
-
+        {/* Admin */}
         <Route path="/admin" element={<AdminLayout />}>
           <Route path="admindashboard" element={<AdminDashboard />} />
           <Route path="settings" element={<AdminSettings />} />
@@ -57,17 +53,28 @@ function App() {
           <Route path="organisationrequests" element={<OrganisationRequests />} />
         </Route>
 
+        {/* Dispatcher */}
         <Route path="/dispatcher" element={<DispatcherLayout />}>
           <Route path="dashboard" element={<DispatcherDashboard />} />
         </Route>
 
+        {/* Hospital */}
         <Route path="/hospital" element={<HospitalLayout />}>
           <Route path="dashboard" element={<HospitalDashboard />} />
         </Route>
 
-         <Route path="/ambulance" element={<AmbulanceLayout />}>
+        {/* Ambulance */}
+        <Route path="/ambulance" element={<AmbulanceLayout />}>
           <Route path="dashboard" element={<AmbulanceDashboard />} />
         </Route>
+
+        {/* Classroom Testing */}
+        <Route path="/classroom/register" element={<TestRegister />} />
+        <Route path="/classroom/login" element={<TestLogin />} />
+        <Route path="/classroom/dashboard" element={<TestDashboard />} />
+
+        {/* Existing Dashboard */}
+        <Route path="/dashboard" element={<Dashboard />} />
 
       </Routes>
     </BrowserRouter>

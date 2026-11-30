@@ -1,14 +1,13 @@
 import { useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import API from '../components/formschema/api'
 function Login() {
   
-const location = useLocation()
 const navigate = useNavigate()
 
-const registerdata = location.state
 
 const [logindata, setlogindata] = useState({
-  name: "",
+  email: "",
   password: ""
 })
 function handleChange(e) {
@@ -18,19 +17,41 @@ function handleChange(e) {
   })
 }
 
-function handleSubmit(e) {
+async function handleSubmit(e) {
   e.preventDefault()
 
-  if (
-    registerdata &&
-    logindata.name === registerdata.name &&
-    logindata.password === registerdata.password
-  ) {
-    alert("Successful Login")
-    navigate("/dashboard")
-  }
-  else {
-    alert("Invalid Credentials")
+  try {
+    const response = await API.post("/api/users/login", logindata)
+
+    if (response.data.success) {
+      const user = response.data.data
+
+      alert("Successful Login")
+
+      if (user.role === "ADMIN") {
+        navigate("/admin/admindashboard")
+      }
+      else if (user.role === "DISPATCHER") {
+        navigate("/dispatcher/dashboard")
+      }
+      else if (user.role === "HOSPITAL_ADMIN" || user.role === "HOSPITAL_STAFF") {
+        navigate("/hospital/dashboard")
+      }
+      else if (user.role === "AMBULANCE_ADMIN" || user.role === "AMBULANCE_CREW") {
+        navigate("/ambulance/dashboard")
+      }
+      else {
+        alert("Invalid User Role")
+      }
+    }
+
+  } catch (error) {
+    if (error.response) {
+      alert(error.response.data.message)
+    }
+    else {
+      alert("Server connection failed")
+    }
   }
 }
 
@@ -61,15 +82,15 @@ function handleSubmit(e) {
         <form onSubmit={handleSubmit}>
 
           <label className="block font-medium text-gray-700 mb-2">
-            Name
+            Email
           </label>
 
           <input
-            type="text"
-            name="name"
-            placeholder="Enter your name"
+            type="email"
+            name="email"
+            placeholder="Enter your email"
             required
-            value={logindata.name}
+            value={logindata.email}
             onChange={handleChange}
             className="w-full border border-gray-300 rounded-lg p-3 mb-5 focus:outline-none focus:ring-2 focus:ring-amber-400"
           />

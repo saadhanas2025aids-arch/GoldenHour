@@ -1,50 +1,83 @@
+const User = require("../models/user")
+const bcrypt = require("bcrypt")
 
-const User = require("../models/user");
+const loginUser = async(req,res)=>{
+    try{
+        const {email,password}=req.body
+        console.log("Login Request:",email)
 
-const loginUser = async (req, res) => {
-    try {
-        const { email, password } = req.body;
+        if(!email||!password){
+            return res.status(400).json({
+                success: false,
+                message: "All fields are required"
+            })
+        }
 
-        const user = await User.findOne({ email });
+        const userdata = await User.findOne({email})
+        console.log("Found User:",userdata)
 
-        if (!user) {
+        if(!userdata){
             return res.status(404).json({
                 success: false,
                 message: "User not found"
-            });
+            })
         }
 
-        if (user.password !== password) {
-            return res.status(401).json({
+        const validpassword = await bcrypt.compare(
+            password,userdata.password
+        )
+
+        if(!validpassword){
+            return res.status(400).json({
                 success: false,
-                message: "Invalid password"
-            });
+                message: "Incorrect password"
+            })
         }
 
-        if (!user.isActive) {
+        if(!userdata.isActive){
             return res.status(403).json({
                 success: false,
                 message: "Account is inactive"
-            });
+            })
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Login successful",
             data: {
-                name: user.name,
-                email: user.email,
-                role: user.role,
-                organisationId: user.organisationId
+                name: userdata.name,
+                email: userdata.email,
+                role: userdata.role,
+                organisationId: userdata.organisationId
             }
-        });
+        })
 
-    } catch (error) {
+    }catch(error){
+        console.log("Login Error:",error.message)
+        return res.status(500).json({
+            success: false,
+            message: "Login failed",
+            data: error.message
+        })
+    }
+}
+
+const getusers = async(req,res)=>{
+    try{
+        const users = await User.find().select("-password")
+
+        res.status(200).json({
+            success: true,
+            message: "data fetched",
+            data: users
+        })
+
+    }catch(error){
         res.status(500).json({
             success: false,
-            message: "Login failed"
-        });
+            message: error.message
+        })
     }
-};
+}
 
-module.exports = { loginUser };
+module.exports = {loginUser,getusers}

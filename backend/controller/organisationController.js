@@ -37,7 +37,7 @@ const saveOrganisation = async (req, res, organisationType) => {
     } catch (error) {
         res.status(500).json({
             success: false,
-            message: "Organisation registration failed"
+            message: "Organisation registration is failed"
         });
     }
 };

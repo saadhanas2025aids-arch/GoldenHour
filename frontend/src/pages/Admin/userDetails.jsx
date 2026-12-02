@@ -10,7 +10,11 @@ function AdminUserDetails() {
 
 const getdata = async () => {
 try {
-const response = await API.get("/api/users/getusers");
+const response = await API.get("/api/users/getusers", {
+    headers: {
+        Authorization: `Bearer ${localStorage.getItem("token")}`
+    }
+});
 
   if (response.data.success === true) {
   setUserdata(response.data.data);

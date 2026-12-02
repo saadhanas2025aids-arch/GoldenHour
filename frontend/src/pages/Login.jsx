@@ -25,6 +25,9 @@ async function handleSubmit(e) {
 
     if (response.data.success) {
       const user = response.data.data
+      
+      localStorage.setItem("token", response.data.token)
+
 
       alert("Successful Login")
 

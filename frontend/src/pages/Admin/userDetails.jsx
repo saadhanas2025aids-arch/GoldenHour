@@ -34,9 +34,7 @@ const response = await API.get("/api/users/getusers");
       User Details
             </h1>
 
-            <p className="text-gray-500 mb-6">
- View and manage registered users in GoldenHour.
-            </p>
+
 
  <div className="bg-white p-5 rounded-lg shadow">
 
@@ -63,7 +61,7 @@ const response = await API.get("/api/users/getusers");
 <td className="border p-3">
    {user.isActive && "Active"}
  {!user.isActive && "Inactive"}
- +</td>
+ </td>
  </tr>
   ))}
 

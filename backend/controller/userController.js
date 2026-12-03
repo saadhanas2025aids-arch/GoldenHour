@@ -1,79 +1,10 @@
+
 const User = require("../models/user")
 const bcrypt = require("bcrypt")
-const jwt = require("jsonwebtoken")
-const loginUser = async(req,res)=>{
-    try{
-        const {email,password}=req.body
-        console.log("Login Request:",email)
+const Organisation = require("../models/organisation")
 
-        if(!email||!password){
-            return res.status(400).json({
-                success: false,
-                message: "All fields are mandatoryly required"
-            })
-        }
 
-        const userdata = await User.findOne({email})
-        console.log("Found User:",userdata)
-
-        if(!userdata){
-            return res.status(404).json({
-                success: false,
-                message: "User not found"
-            })
-        }
-
-        const validpassword = await bcrypt.compare(
-            password,userdata.password
-        )
-
-        if(!validpassword){
-            return res.status(400).json({
-                success: false,
-                message: "Incorrect password"
-            })
-        }
-
-        if(!userdata.isActive){
-            return res.status(403).json({
-                success: false,
-                message: "Account is inactive"
-            })
-        }
-
-        const token= jwt.sign({
-            id: userdata._id,
-            role: userdata.role
-        },
-        process.env.JWT_SECRET,{
-            expiresIn: process.env.JWT_EXPIRES
-        }
-
-        )
-
-        return res.status(200).json({
-            success: true,
-            message: "Login successful",
-            token: token,
-            data: {
-                name: userdata.name,
-                email: userdata.email,
-                role: userdata.role,
-                organisationId: userdata.organisationId
-            }
-        })
-
-    }catch(error){
-        console.log("Login Error:",error.message)
-        return res.status(500).json({
-            success: false,
-            message: "Login failed",
-            data: error.message
-        })
-    }
-}
-
-const getusers = async(req,res)=>{
+const getusers = async(req,res,next)=>{
     try{
         const users = await User.find().select("-password")
 
@@ -84,11 +15,141 @@ const getusers = async(req,res)=>{
         })
 
     }catch(error){
-        res.status(500).json({
-            success: false,
-            message: error.message
-        })
+        next(error)
     }
 }
 
-module.exports = {loginUser,getusers}
+
+const createUser = async(req,res,next)=>{
+    try{
+        const {name,email,password,role,organisationId} = req.body
+
+        if(!name || !email || !password || !role){
+            const error = new Error("All fields are required")
+            error.statusCode = 400
+            throw error
+        }
+
+        const creator = await User.findById(req.user.id)
+
+        if(!creator){
+            const error = new Error("Creator not found")
+            error.statusCode = 404
+            throw error
+        }
+
+        let allowedRoles = []
+
+        if(creator.role === "ADMIN"){
+            allowedRoles = ["DISPATCHER","HOSPITAL_ADMIN","AMBULANCE_ADMIN"]
+        }
+
+        if(creator.role === "HOSPITAL_ADMIN"){
+            allowedRoles = ["HOSPITAL_STAFF"]
+        }
+
+        if(creator.role === "AMBULANCE_ADMIN"){
+            allowedRoles = ["AMBULANCE_CREW"]
+        }
+
+        if(!allowedRoles.includes(role)){
+            const error = new Error("You cannot create this role")
+            error.statusCode = 403
+            throw error
+        }
+
+        let userOrganisationId = null
+
+        if(role === "HOSPITAL_ADMIN" || role === "AMBULANCE_ADMIN"){
+            if(!organisationId){
+                const error = new Error("Organisation ID is required")
+                error.statusCode = 400
+                throw error
+            }
+
+            const organisation = await Organisation.findById(organisationId)
+
+            if(!organisation){
+                const error = new Error("Organisation not found")
+                error.statusCode = 404
+                throw error
+            }
+
+            if(role === "HOSPITAL_ADMIN" && organisation.organisationType !== "HOSPITAL"){
+                const error = new Error("Select a Hospital organisation")
+                error.statusCode = 400
+                throw error
+            }
+
+            if(role === "AMBULANCE_ADMIN" && organisation.organisationType !== "AMBULANCE"){
+                const error = new Error("Select an Ambulance organisation")
+                error.statusCode = 400
+                throw error
+            }
+
+            userOrganisationId = organisation._id
+        }
+
+        if(role === "HOSPITAL_STAFF" || role === "AMBULANCE_CREW"){
+            if(!creator.organisationId){
+                const error = new Error("Organisation not assigned")
+                error.statusCode = 400
+                throw error
+            }
+
+            userOrganisationId = creator.organisationId
+        }
+
+        const existingUser = await User.findOne({email})
+
+        if(existingUser){
+            const error = new Error("Email already exists")
+            error.statusCode = 400
+            throw error
+        }
+
+        const hashedpassword = await bcrypt.hash(password,10)
+
+        const newUser = new User({
+            name,
+            email,
+            password: hashedpassword,
+            role,
+            organisationId: userOrganisationId
+        })
+
+        await newUser.save()
+
+        res.status(201).json({
+            success: true,
+            message: "User account created successfully"
+        })
+
+    }catch(error){
+        next(error)
+    }
+}
+
+
+const getUserById = async(req,res,next)=>{
+    try{
+        const userdata = await User.findById(req.user.id).select("-password")
+
+        if(!userdata){
+            const error = new Error("User not found")
+            error.statusCode = 404
+            throw error
+        }
+
+        res.status(200).json({
+            success: true,
+            message: "User data fetched successfully",
+            data: userdata
+        })
+
+    }catch(error){
+        next(error)
+    }
+}
+
+module.exports = {getusers,createUser,getUserById}

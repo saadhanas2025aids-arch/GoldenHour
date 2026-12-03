@@ -7,14 +7,17 @@ const connectDB = require("./config/db")
 
 dotenv.config()
 
+const authRoutes = require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
 const organisationRoutes = require("./routes/organisationRoutes")
+const {errormiddleware} = require("./middleware/errorhandlingmiddleware")
 
 const app = express()
 
 app.use(cors())
 app.use(express.json())
 
+app.use("/api/auth", authRoutes)
 app.use("/api/users", userRoutes)
 app.use("/api/organisations", organisationRoutes)
 
@@ -26,6 +29,7 @@ app.get("/api/get", (req,res)=>{
     })
 })
 
+app.use(errormiddleware)
 
 const startServer = async()=>{
     try{

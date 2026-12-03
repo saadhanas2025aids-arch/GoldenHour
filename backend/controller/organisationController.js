@@ -1,7 +1,7 @@
 
 const Organisation = require("../models/organisation");
 
-const saveOrganisation = async(req, res, organisationType)=>{
+const saveOrganisation = async(req, res, next, organisationType)=>{
     try{
         const {organisationName,email} = req.body;
 
@@ -10,11 +10,9 @@ const saveOrganisation = async(req, res, organisationType)=>{
         console.log(existingOrganisation);
 
         if(existingOrganisation){
-            return res.status(409).json({
-                success: false,
-                message: "Organisation already registered",
-                data: email
-            });
+            const error = new Error("Organisation already registered");
+            error.statusCode = 409;
+            throw error;
         }
 
         const data = new Organisation({
@@ -37,36 +35,27 @@ const saveOrganisation = async(req, res, organisationType)=>{
     }catch(error){
 
         if(error.name === "ValidationError"){
-            return res.status(400).json({
-                success: false,
-                message: "Validation Error",
-                data: error.message
-            });
+            error.statusCode = 400;
+            error.message = "Validation Error";
         }
 
         if(error.code === 11000){
-            return res.status(409).json({
-                success: false,
-                message: "Email already exists"
-            });
+            error.statusCode = 409;
+            error.message = "Email already exists";
         }
 
-        res.status(500).json({
-            success: false,
-            message: "Organisation registration failed",
-            data: error.message
-        });
+        next(error);
     }
 };
 
 
-const registerHospital = (req,res)=>{
-    saveOrganisation(req,res,"HOSPITAL");
+const registerHospital = (req,res,next)=>{
+    saveOrganisation(req,res,next,"HOSPITAL");
 };
 
 
-const registerAmbulance = (req,res)=>{
-    saveOrganisation(req,res,"AMBULANCE");
+const registerAmbulance = (req,res,next)=>{
+    saveOrganisation(req,res,next,"AMBULANCE");
 };
 
 

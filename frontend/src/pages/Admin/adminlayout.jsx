@@ -22,6 +22,10 @@ function AdminLayout() {
         <Link to="/admin/organisationrequests">
           Organisation Requests
         </Link>
+        
+        <Link to="/admin/createuser">
+    Create User
+</Link>
       </nav>
 
       <Outlet />

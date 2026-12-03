@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import API from '../components/formschema/api'
+import { jwtDecode } from "jwt-decode"
 function Login() {
   
 const navigate = useNavigate()
@@ -21,31 +22,32 @@ async function handleSubmit(e) {
   e.preventDefault()
 
   try {
-    const response = await API.post("/api/users/login", logindata)
-
+const response = await API.post("/api/auth/login", logindata)
     if (response.data.success) {
       const user = response.data.data
       
       localStorage.setItem("token", response.data.token)
 
+const decode = jwtDecode(response.data.token)
+console.log(decode)
 
-      alert("Successful Login")
+alert("Successful Login")
 
-      if (user.role === "ADMIN") {
-        navigate("/admin/admindashboard")
-      }
-      else if (user.role === "DISPATCHER") {
-        navigate("/dispatcher/dashboard")
-      }
-      else if (user.role === "HOSPITAL_ADMIN" || user.role === "HOSPITAL_STAFF") {
-        navigate("/hospital/dashboard")
-      }
-      else if (user.role === "AMBULANCE_ADMIN" || user.role === "AMBULANCE_CREW") {
-        navigate("/ambulance/dashboard")
-      }
-      else {
-        alert("Invalid User Role")
-      }
+if (decode.role === "ADMIN") {
+    navigate("/admin/admindashboard")
+}
+else if (decode.role === "DISPATCHER") {
+    navigate("/dispatcher/dashboard")
+}
+else if (decode.role === "HOSPITAL_ADMIN" || decode.role === "HOSPITAL_STAFF") {
+    navigate("/hospital/dashboard")
+}
+else if (decode.role === "AMBULANCE_ADMIN" || decode.role === "AMBULANCE_CREW") {
+    navigate("/ambulance/dashboard")
+}
+else {
+    alert("Invalid User Role")
+}
     }
 
   } catch (error) {

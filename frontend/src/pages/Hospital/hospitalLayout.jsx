@@ -8,6 +8,9 @@ function HospitalLayout() {
 
       <nav>
         <Link to="/hospital/dashboard">Dashboard</Link>
+         <Link to="/hospital/createuser">
+          Create User
+        </Link>
       </nav>
 
       <Outlet />

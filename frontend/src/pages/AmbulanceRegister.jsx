@@ -17,7 +17,7 @@ function AmbulanceRegister() {
  async function onSubmit(data) {
     try {
         const response = await API.post(
-            "/api/organisations/ambulance/register",
+  "/api/organisations/ambulance/register",
             {
                 organisationName: data.serviceName,
                 email: data.email
@@ -28,7 +28,7 @@ function AmbulanceRegister() {
 
     } catch (error) {
         if (error.response) {
-            alert(error.response.data.message);
+alert(error.response.data.message);
         } else {
             alert("Registration failed");
         }
@@ -43,17 +43,15 @@ function AmbulanceRegister() {
         <h1 className="text-2xl font-bold mb-6">
           Ambulance Service Registration
         </h1>
-
         <form onSubmit={handleSubmit(onSubmit)}>
-
           <div className="mb-5">
             <label className="block mb-2 font-medium">
-              Service Name
+      Service Name
             </label>
 
             <input
               type="text"
-              placeholder="Enter ambulance service name"
+ placeholder="Enter ambulance service name"
               {...register("serviceName")}
               className="w-full border border-gray-300 rounded-lg p-3"
             />
@@ -69,8 +67,7 @@ function AmbulanceRegister() {
             <label className="block mb-2 font-medium">
               Official Email
             </label>
-
-            <input
+<input
               type="email"
               placeholder="Enter official email"
               {...register("email")}
@@ -78,7 +75,7 @@ function AmbulanceRegister() {
             />
 
             {errors.email && (
-              <p className="text-red-500 text-sm mt-1">
+     <p className="text-red-500 text-sm mt-1">
                 {errors.email.message}
               </p>
             )}
@@ -91,7 +88,7 @@ function AmbulanceRegister() {
             Submit Registration
           </button>
 
-        </form>
+ </form>
 
       </div>
     </div>

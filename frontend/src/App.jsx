@@ -14,6 +14,7 @@ import AdminDashboard from "./pages/Admin/dashboard";
 import AdminSettings from "./pages/Admin/settings";
 import AdminUserDetails from "./pages/Admin/userDetails";
 import OrganisationRequests from "./pages/Admin/organisationRequests";
+import CreateUser from "./pages/Admin/createUser";
 
 // Dispatcher
 import DispatcherLayout from "./pages/Dispatcher/dispatcherLayout";
@@ -26,6 +27,7 @@ import HospitalDashboard from "./pages/Hospital/dashboard";
 // Ambulance
 import AmbulanceLayout from "./pages/Ambulance/ambulanceLayout";
 import AmbulanceDashboard from "./pages/Ambulance/dashboard";
+
 
 // Classroom testing
 import TestRegister from "./pages/TestRegister";
@@ -51,6 +53,7 @@ function App() {
           <Route path="settings" element={<AdminSettings />} />
           <Route path="userdetails" element={<AdminUserDetails />} />
           <Route path="organisationrequests" element={<OrganisationRequests />} />
+          <Route path="createuser" element={<CreateUser />} />
         </Route>
 
         {/* Dispatcher */}
@@ -61,11 +64,13 @@ function App() {
         {/* Hospital */}
         <Route path="/hospital" element={<HospitalLayout />}>
           <Route path="dashboard" element={<HospitalDashboard />} />
+          <Route path="createuser" element={<CreateUser />} />
         </Route>
 
         {/* Ambulance */}
         <Route path="/ambulance" element={<AmbulanceLayout />}>
           <Route path="dashboard" element={<AmbulanceDashboard />} />
+          <Route path="createuser" element={<CreateUser />} />
         </Route>
 
         {/* Classroom Testing */}

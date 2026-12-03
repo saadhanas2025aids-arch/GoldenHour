@@ -8,6 +8,9 @@ function AmbulanceLayout() {
 
       <nav>
         <Link to="/ambulance/dashboard">Dashboard</Link>
+        <Link to="/ambulance/createuser">
+    Create User
+</Link>
       </nav>
 
       <Outlet />

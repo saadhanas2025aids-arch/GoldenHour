@@ -1,5 +1,30 @@
+import { useEffect, useState } from "react"
+import API from "../../components/formschema/api"
+
 
 function AdminDashboard() {
+  const [userdata, setUserdata] = useState({})
+  useEffect(()=>{
+    const fetchUser = async()=>{
+        try{
+            const response = await API.get("/api/users/profile",{
+                headers:{
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            })
+
+            setUserdata(response.data.data)
+
+        }catch(error){
+            console.log(error)
+        }
+    }
+
+    fetchUser()
+},[])
+
+
+
   return (
     <div className="p-6">
 
@@ -10,6 +35,12 @@ function AdminDashboard() {
       <p className="text-gray-500 mb-6">
         Welcome to the GoldenHour Admin Dashboard.
       </p>
+      <div className="bg-white p-5 rounded-lg shadow mb-6">
+    <h2 className="font-bold text-lg mb-3">Admin Profile</h2>
+    <p>Name: {userdata.name}</p>
+    <p>Email: {userdata.email}</p>
+    <p>Role: {userdata.role}</p>
+</div>
 
       <div className="grid grid-cols-3 gap-4">
 

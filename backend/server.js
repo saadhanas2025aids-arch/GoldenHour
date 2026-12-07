@@ -10,6 +10,7 @@ dotenv.config()
 const authRoutes = require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
 const organisationRoutes = require("./routes/organisationRoutes")
+const limiter = require("./middleware/ratelimitmiddleware");
 const {errormiddleware} = require("./middleware/errorhandlingmiddleware")
 
 const app = express()
@@ -35,9 +36,10 @@ const corsOptions = {
 }
 app.use(cors(corsOptions))
 
-app.use("/api/auth", authRoutes)
-app.use("/api/users", userRoutes)
-app.use("/api/organisations", organisationRoutes)
+app.use(limiter);
+app.use("/api/auth",limiter, authRoutes)
+app.use("/api/users",limiter, userRoutes)
+app.use("/api/organisations",limiter, organisationRoutes)
 
 
 app.get("/api/get", (req,res)=>{

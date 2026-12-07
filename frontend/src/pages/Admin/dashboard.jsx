@@ -4,6 +4,19 @@ import API from "../../components/formschema/api"
 
 function AdminDashboard() {
   const [userdata, setUserdata] = useState({})
+  const [stats, setStats] = useState({})
+  useEffect(()=>{
+    const fetchStats = async()=>{
+        try{
+            const response = await API.get("/api/organisations/stats")
+            setStats(response.data.data)
+        }catch(error){
+            console.log(error)
+        }
+    }
+
+    fetchStats()
+},[])
   useEffect(()=>{
     const fetchUser = async()=>{
         try{
@@ -12,7 +25,7 @@ function AdminDashboard() {
                     Authorization: `Bearer ${localStorage.getItem("token")}`
                 }
             })
-
+            console.log(response.data)
             setUserdata(response.data.data)
 
         }catch(error){
@@ -46,18 +59,16 @@ function AdminDashboard() {
 
         <div className="bg-white p-5 rounded-lg shadow">
           <h2 className="text-gray-500">Total Hospitals</h2>
-          <p className="text-2xl font-bold">0</p>
+          <p className="text-2xl font-bold">{stats.totalHospitals}</p>
         </div>
 
         <div className="bg-white p-5 rounded-lg shadow">
           <h2 className="text-gray-500">Ambulance Services</h2>
-          <p className="text-2xl font-bold">0</p>
-        </div>
+<p className="text-2xl font-bold">{stats.totalAmbulance}</p>        </div>
 
         <div className="bg-white p-5 rounded-lg shadow">
           <h2 className="text-gray-500">Pending Requests</h2>
-          <p className="text-2xl font-bold">0</p>
-        </div>
+<p className="text-2xl font-bold">{stats.pendingRequests}</p>        </div>
 
       </div>
 

@@ -1,48 +1,84 @@
+import { useEffect, useState } from "react"
+import API from "../../components/formschema/api"
 
 function OrganisationRequests() {
-  return (
-    <div className="p-6">
 
-      <h1 className="text-2xl font-bold mb-2">
-        Organisation Requests
-      </h1>
+    const [organisations, setOrganisations] = useState([])
 
-      <p className="text-gray-500 mb-6">
-        Review hospital and ambulance service registration requests.
-      </p>
+    const updateStatus = async(id, status)=>{
+    try{
+        await API.patch(`/api/organisations/${id}/status`,
+            {status},
+            {
+                headers:{
+                    Authorization: `Bearer ${localStorage.getItem("token")}`
+                }
+            }
+        )
+        setOrganisations((prev)=>prev.filter((org)=>org._id !== id))
 
-      <div className="bg-white rounded-lg shadow p-5">
+    }catch(error){
+        console.log(error)
+    }
+}
 
-        <h2 className="text-lg font-semibold mb-4">
-          Pending Requests
-        </h2>
+    useEffect(()=>{
+        const fetchOrganisations = async()=>{
+            try{
+                const response = await API.get("/api/organisations/pending",{
+                    headers:{
+                        Authorization: `Bearer ${localStorage.getItem("token")}`
+                    }
+                })
 
-        <table className="w-full border-collapse">
+                setOrganisations(response.data.data)
 
-          <thead>
-            <tr className="bg-gray-100">
-              <th className="border p-3 text-left">Organisation Name</th>
-              <th className="border p-3 text-left">Type</th>
-              <th className="border p-3 text-left">Email</th>
-              <th className="border p-3 text-left">Status</th>
-              <th className="border p-3 text-left">Action</th>
-            </tr>
-          </thead>
+            }catch(error){
+                console.log(error)
+            }
+        }
 
-          <tbody>
-            <tr>
-              <td colSpan="5" className="text-center p-6 text-gray-500">
+        fetchOrganisations()
+    },[])
+
+    return (
+        <div className="p-6">
+            <h1>Organisation Requests</h1>
+            <tbody>
+    {organisations.length === 0 ? (
+        <tr>
+            <td colSpan="5" className="text-center p-6 text-gray-500">
                 No organisation requests available.
-              </td>
+            </td>
+        </tr>
+    ) : (
+        organisations.map((org)=>(
+            <tr key={org._id}>
+                <td className="border p-3">{org.organisationName}</td>
+                <td className="border p-3">{org.organisationType}</td>
+                <td className="border p-3">{org.email}</td>
+                <td className="border p-3">{org.status}</td>
+                <td className="border p-3">
+    <button
+        onClick={()=>updateStatus(org._id, "APPROVED")}
+        className="bg-green-500 text-white px-3 py-1 rounded"
+    >
+        Approve
+    </button>
+
+    <button
+        onClick={()=>updateStatus(org._id, "REJECTED")}
+        className="bg-red-500 text-white px-3 py-1 rounded ml-2"
+    >
+        Reject
+    </button>
+</td>
             </tr>
-          </tbody>
-
-        </table>
-
-      </div>
-
-    </div>
-  )
+        ))
+    )}
+</tbody>
+        </div>
+    )
 }
 
 export default OrganisationRequests

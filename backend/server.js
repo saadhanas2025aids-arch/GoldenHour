@@ -18,6 +18,7 @@ const app = express()
 app.use(express.json())
 const allowedorigins=[
     "http://localhost:5173",
+   "https://golden-hour-nine-coral.vercel.app/"
 ]
 
 const corsOptions = {

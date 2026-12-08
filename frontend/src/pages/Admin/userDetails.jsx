@@ -1,37 +1,51 @@
+import { useEffect } from "react";
+import API from "../../components/FormSchema/api";
+import { useState } from "react";
 
-import { useEffect, useState } from "react";
-import API from "../../components/formschema/api";
+function Details() {
+  const [userdata, setUserdata] = useState([]);
+  const token = localStorage.getItem("token");
 
-function AdminUserDetails() {
-
-    const [userdata, setUserdata] = useState([]);
-
-    useEffect(() => {
-
-const getdata = async () => {
-try {
-const response = await API.get("/api/users/getusers", {
-    headers: {
-        Authorization: `Bearer ${localStorage.getItem("token")}`
-    }
-});
-
-  if (response.data.success === true) {
-  setUserdata(response.data.data);
+  const getdata = async () => {
+    try {
+      console.log(token);
+      const response = await API.get("/api/users/getusers", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.data.success === true) {
+        setUserdata(response.data.data);
       } else {
-     console.log(response.data.message);
-  }
-
- } catch (error) {
-  console.error(error.response?.data);
-            }
-        };
-
- getdata();
-
-    }, []);
-
-    return (
+        console.log(response.data.message);
+      }
+    } catch (error) {
+      console.error(error.response.data);
+    }
+  };
+  useEffect(() => {
+    getdata();
+  }, []);
+  const handledelete = async (userID) => {
+    try {
+      const response = await API.delete(`/api/user/delete/${userID}`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (response.data.success === true) {
+        alert("User deleted");
+        getdata();
+      } else {
+        console.log(response.data);
+      }
+    } catch (error) {
+      console.log(error.response.data);
+    }
+  };
+  return (
+    <>
+      {userdata.length>0 ? (
         <div className="p-6">
 
             <h1 className="text-2xl font-bold mb-2">
@@ -76,7 +90,11 @@ const response = await API.get("/api/users/getusers", {
 </div>
 
 </div>
-    );
+      ) : (
+        <div>No user data to display</div>
+      )}
+    </>
+  );
 }
 
-export default AdminUserDetails;
+export default Details;

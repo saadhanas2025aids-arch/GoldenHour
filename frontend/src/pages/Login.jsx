@@ -91,12 +91,7 @@ else {
           </label>
 
           <input
-            type="email"
-            name="email"
-            placeholder="Enter your email"
-            required
-            value={logindata.email}
-            onChange={handleChange}
+type="email" name="email" placeholder="Enter your email" required value={logindata.email} onChange={handleChange}
             className="w-full border border-gray-300 rounded-lg p-3 mb-5 focus:outline-none focus:ring-2 focus:ring-amber-400"
           />
 
@@ -105,12 +100,7 @@ else {
           </label>
 
           <input
-            type="password"
-            name="password"
-            placeholder="Enter your password"
-            required
-            value={logindata.password}
-            onChange={handleChange}
+            type="password" name="password" placeholder="Enter your password" required value={logindata.password} onChange={handleChange}
             className="w-full border border-gray-300 rounded-lg p-3 mb-6 focus:outline-none focus:ring-2 focus:ring-amber-400"
           />
 
@@ -152,7 +142,7 @@ else {
           </div>
 
           <p className="text-xs text-gray-400 text-center mt-5">
-            Patients do not need to log in to request emergency assistance.
+            Patients do not need to log in to request emergency help
           </p>
         </div>
 

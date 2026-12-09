@@ -17,7 +17,7 @@ const app = express()
 
 app.use(express.json())
 const allowedorigins=[
-    "http://localhost:5173",
+   "http://localhost:5173",
    "https://golden-hour-nine-coral.vercel.app/"
 ]
 
@@ -56,7 +56,7 @@ const startServer = async()=>{
     try{
         await connectDB()
 
-        app.listen(5001,()=>{
+        app.listen(5001,"0.0.0.0",()=>{
             console.log("Server is running on port 5001")
             console.log("GoldenHour Backend Started")
         })

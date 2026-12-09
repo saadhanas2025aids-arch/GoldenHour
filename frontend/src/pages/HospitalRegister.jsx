@@ -2,7 +2,7 @@
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { hospitalRegisterSchema } from '../components/formschema/registerSchema'
-import API from '../components/formschema/api'
+import API from '../components/api'
 function HospitalRegister() {
 
   const {

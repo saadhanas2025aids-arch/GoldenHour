@@ -1,6 +1,6 @@
 
 import { useEffect, useState } from "react"
-import API from "../../components/formschema/api"
+import API from "../../components/api"
 
 function HospitalDashboard() {
 

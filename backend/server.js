@@ -1,24 +1,26 @@
 
+require("dns").setServers(["8.8.8.8", "8.8.4.4"]);
+
 const express = require("express")
 const cors = require("cors")
+const {errormiddleware} = require("./middleware/errorhandlingmiddleware")
+const limiter = require("./middleware/ratelimitmiddleware");
 const dotenv = require("dotenv")
-
 const connectDB = require("./config/db")
 
 dotenv.config()
+connectDB()
 
-const authRoutes = require("./routes/authRoutes")
 const userRoutes = require("./routes/userRoutes")
+const authRoutes = require("./routes/authRoutes")
 const organisationRoutes = require("./routes/organisationRoutes")
-const limiter = require("./middleware/ratelimitmiddleware");
-const {errormiddleware} = require("./middleware/errorhandlingmiddleware")
 
 const app = express()
+app.set("trust proxy", 1);
 
-app.use(express.json())
-const allowedorigins=[
-   "http://localhost:5173",
-   "https://golden-hour-nine-coral.vercel.app/"
+const allowedorigins = [
+    "http://localhost:5173",
+    "https://golden-hour-nine-coral.vercel.app"
 ]
 
 const corsOptions = {
@@ -33,15 +35,25 @@ const corsOptions = {
         }
     },
     methods: ["GET","POST","PUT","DELETE","PATCH"],
-    allowedHeader: ["content-type","Authorization"]
+    allowedHeaders: ["Content-Type","Authorization"]
 }
+
 app.use(cors(corsOptions))
+app.use(express.json())
 
 app.use(limiter);
-app.use("/api/auth",limiter, authRoutes)
-app.use("/api/users",limiter, userRoutes)
-app.use("/api/organisations",limiter, organisationRoutes)
+app.use("/api/users",limiter,userRoutes);
+app.use("/api/auth",limiter,authRoutes)
+app.use("/api/organisations",limiter,organisationRoutes);
 
+app.use(errormiddleware)
+
+app.get("/", (req,res)=>{
+    res.status(200).json({
+        success: true,
+        message: "GoldenHour Backend is Running"
+    })
+})
 
 app.get("/api/get", (req,res)=>{
     res.status(200).json({
@@ -50,20 +62,7 @@ app.get("/api/get", (req,res)=>{
     })
 })
 
-app.use(errormiddleware)
-
-const startServer = async()=>{
-    try{
-        await connectDB()
-
-        app.listen(5001,"0.0.0.0",()=>{
-            console.log("Server is running on port 5001")
-            console.log("GoldenHour Backend Started")
-        })
-
-    }catch(error){
-        console.log("Server startup failed:",error.message)
-    }
-}
-
-startServer()
+app.listen(5001,"0.0.0.0",()=>{
+    console.log("Server is running on the port 5001")
+    console.log("GoldenHour Backend Started")
+})

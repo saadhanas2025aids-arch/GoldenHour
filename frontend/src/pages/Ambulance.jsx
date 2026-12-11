@@ -1,7 +1,7 @@
 function Ambulance() {
   return (
     <div>
-      <h1>Ambulance Dashboard </h1>
+      <h1> This is Ambulance  Dashboard </h1>
     </div>
   );
 }
